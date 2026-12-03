@@ -16,7 +16,7 @@ Microproyecto 2 · Servicios Telemáticos
 ![Grafana](https://img.shields.io/badge/Grafana-11-F46800?logo=grafana&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker%20Compose-7%20servicios-2496ED?logo=docker&logoColor=white)
 ![Claude](https://img.shields.io/badge/IA-Claude-D97757?logo=anthropic&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-25%20passing-34d399)
+![Tests](https://img.shields.io/badge/tests-36%20passing-34d399)
 
 <img src="docs/screenshots/overview.png" alt="Centro de operaciones de OpsCenter" width="100%">
 
@@ -233,7 +233,7 @@ La explicación de las métricas del sistema está en [METRICAS.md](METRICAS.md)
 
 ## Pruebas
 
-34 pruebas con `pytest` (SQLite en memoria; Prometheus y Claude simulados):
+36 pruebas con `pytest` (SQLite en memoria; Prometheus y Claude simulados):
 
 ```bash
 cd webapp
