@@ -20,33 +20,45 @@ def _error(message, status, fields=None):
     return jsonify(body), status
 
 
+def _text(data, key):
+    """Valor de texto del payload; cualquier otro tipo (número, lista, objeto) cuenta como vacío.
+
+    Antes un ``{"name": 123}`` llegaba a ``.strip()`` y la API respondía 500 en vez de 422.
+    """
+    value = data.get(key)
+    return value if isinstance(value, str) else ""
+
+
 def _validate(data, partial=False):
     """Valida el payload. En modo parcial (PUT) la contraseña es opcional."""
     errors = {}
     clean = {}
 
-    name = (data.get("name") or "").strip()
+    name = _text(data, "name").strip()
     if not 2 <= len(name) <= 100:
         errors["name"] = "El nombre debe tener entre 2 y 100 caracteres."
     clean["name"] = name
 
-    email = (data.get("email") or "").strip().lower()
+    email = _text(data, "email").strip().lower()
     if not EMAIL_RE.match(email) or len(email) > 120:
         errors["email"] = "Correo electrónico no válido."
     clean["email"] = email
 
-    username = (data.get("username") or "").strip()
+    username = _text(data, "username").strip()
     if not USERNAME_RE.match(username):
         errors["username"] = "Usuario de 3 a 30 caracteres: letras, números, punto, guion o guion bajo."
     clean["username"] = username
 
-    role = (data.get("role") or "viewer").strip().lower()
+    role = data.get("role") or "viewer"
+    role = role.strip().lower() if isinstance(role, str) else ""
     if role not in ROLES:
         errors["role"] = f"Rol no válido. Opciones: {', '.join(ROLES)}."
     clean["role"] = role
 
     password = data.get("password") or ""
-    if password or not partial:
+    if not isinstance(password, str):
+        errors["password"] = "La contraseña debe ser texto."
+    elif password or not partial:
         if len(password) < 8:
             errors["password"] = "La contraseña debe tener al menos 8 caracteres."
         clean["password"] = password

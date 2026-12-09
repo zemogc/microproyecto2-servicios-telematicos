@@ -20,6 +20,13 @@ def test_validation_errors_are_reported_per_field(client):
     assert set(fields) == {"name", "email", "username", "password"}
 
 
+def test_non_text_fields_are_validation_errors(client):
+    resp = client.post("/api/users", json={"name": 123, "email": ["a@b.co"], "username": {"x": 1},
+                                           "role": 7, "password": 12345678})
+    assert resp.status_code == 422
+    assert set(resp.get_json()["fields"]) == {"name", "email", "username", "role", "password"}
+
+
 def test_rejects_non_json_body(client):
     resp = client.post("/api/users", data="hola", content_type="text/plain")
     assert resp.status_code == 400
