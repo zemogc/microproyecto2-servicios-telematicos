@@ -83,6 +83,14 @@ def test_prometheus_client_parses_values():
     assert snap["alerts"] == []
 
 
+def test_prometheus_client_rejects_json_that_is_not_its_api():
+    # PROMETHEUS_URL apuntando a otro servicio: un JSON ajeno es "no disponible", no un 500.
+    for body in ([], "ok", {"status": "success"}):
+        session = type("S", (), {"get": lambda self, *a, **k: FakeResponse(body)})()
+        with pytest.raises(PrometheusError):
+            PrometheusClient("http://prom:9090", session=session).query("up")
+
+
 @pytest.fixture
 def fake_prometheus(monkeypatch):
     monkeypatch.setattr(PrometheusClient, "snapshot", lambda self: _snapshot(cpu_percent=90.0))

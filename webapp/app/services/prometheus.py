@@ -61,8 +61,12 @@ class PrometheusClient:
             body = resp.json()
         except (requests.RequestException, ValueError) as exc:
             raise PrometheusError(f"Prometheus no disponible: {exc}") from exc
+        if not isinstance(body, dict):
+            raise PrometheusError("respuesta inválida de Prometheus")
         if body.get("status") != "success":
             raise PrometheusError(body.get("error", "respuesta inválida de Prometheus"))
+        if not isinstance(body.get("data"), dict):
+            raise PrometheusError("respuesta inválida de Prometheus")
         return body["data"]
 
     def query(self, promql):
