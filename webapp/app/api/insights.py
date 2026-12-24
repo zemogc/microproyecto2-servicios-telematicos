@@ -30,7 +30,11 @@ def overview():
 @bp.post("/ai/insights")
 def ai_insights():
     data = request.get_json(silent=True) or {}
-    question = str(data.get("question") or "").strip()[:MAX_QUESTION]
+    if not isinstance(data, dict):
+        # Un JSON que es lista o texto rompía en data.get() con un 500.
+        return jsonify({"error": "Se esperaba un objeto JSON."}), 400
+    question = data.get("question")
+    question = question.strip()[:MAX_QUESTION] if isinstance(question, str) else ""
 
     try:
         snapshot = _prometheus().snapshot()
