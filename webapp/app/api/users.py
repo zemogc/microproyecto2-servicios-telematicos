@@ -87,8 +87,8 @@ def list_users():
 
     query = User.query
     if q:
-        like = f"%{q}%"
-        query = query.filter(or_(User.name.ilike(like), User.email.ilike(like), User.username.ilike(like)))
+        # autoescape: un "_" o un "%" de la búsqueda son texto, no comodines de LIKE.
+        query = query.filter(or_(*(col.icontains(q, autoescape=True) for col in (User.name, User.email, User.username))))
     if role in ROLES:
         query = query.filter(User.role == role)
 

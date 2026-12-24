@@ -53,6 +53,15 @@ def test_list_search_and_filter(client, make_user):
     assert [u["username"] for u in data["items"]] == ["grace"]
 
 
+def test_search_treats_percent_and_underscore_as_text(client, make_user):
+    make_user(name="Ana_Pérez", email="ana@example.com", username="ana_p")
+    make_user(name="Anaxperez", email="anax@example.com", username="anax")
+
+    data = client.get("/api/users?q=a_p").get_json()
+    assert [u["username"] for u in data["items"]] == ["ana_p"]
+    assert client.get("/api/users?q=%25").get_json()["total"] == 0
+
+
 def test_update_keeps_password_when_omitted(client, make_user):
     user_id = make_user().get_json()["id"]
     resp = client.put(f"/api/users/{user_id}", json={
