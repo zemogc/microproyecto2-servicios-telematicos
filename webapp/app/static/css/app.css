@@ -425,7 +425,8 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, transparent); 
     .topbar .btn-ghost { display: none; }
     .brand small { display: none; }
     .user-chip .who-text, .user-chip .avatar { display: none; }
-    .brand span { display: none; }
+    /* Oculto a la vista pero no al lector de pantalla: es el nombre del enlace de inicio. */
+    .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .health-pill { white-space: nowrap; }
     .container { padding: 20px 16px; }
     .hero { flex-direction: column; align-items: flex-start; }
