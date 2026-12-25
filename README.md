@@ -233,7 +233,7 @@ La explicación de las métricas del sistema está en [METRICAS.md](METRICAS.md)
 
 ## Pruebas
 
-36 pruebas con `pytest` (SQLite en memoria; Prometheus y Claude simulados):
+42 pruebas con `pytest` (SQLite en memoria; Prometheus y Claude simulados):
 
 ```bash
 cd webapp

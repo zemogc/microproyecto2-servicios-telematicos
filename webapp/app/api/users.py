@@ -93,7 +93,12 @@ def list_users():
         query = query.filter(User.role == role)
 
     total = query.count()
-    items = query.order_by(User.created_at.desc(), User.id.desc()).offset((page - 1) * per_page).limit(per_page).all()
+    offset = (page - 1) * per_page
+    # Una página más allá de la última no consulta: un OFFSET enorme (?page=99999999999999999999)
+    # no cabe en un entero de la base y la API respondía 500.
+    items = [] if offset >= total else (
+        query.order_by(User.created_at.desc(), User.id.desc()).offset(offset).limit(per_page).all()
+    )
     return jsonify({
         "items": [u.to_dict() for u in items],
         "total": total,

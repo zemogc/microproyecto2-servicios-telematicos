@@ -1,3 +1,5 @@
+import pytest
+
 from app.extensions import db
 from app.models import User
 
@@ -60,6 +62,17 @@ def test_search_treats_percent_and_underscore_as_text(client, make_user):
     data = client.get("/api/users?q=a_p").get_json()
     assert [u["username"] for u in data["items"]] == ["ana_p"]
     assert client.get("/api/users?q=%25").get_json()["total"] == 0
+
+
+@pytest.mark.parametrize("page", ["922337203685477581", "99999999999999999999"])
+def test_page_beyond_the_last_one_is_empty_not_500(client, make_user, page):
+    # El OFFSET (page - 1) * per_page no cabía en un entero de la base: OverflowError y 500.
+    make_user()
+    resp = client.get(f"/api/users?page={page}")
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["items"] == [] and data["total"] == 2 and data["pages"] == 1
+    assert client.get("/api/users?page=2&per_page=1").get_json()["items"] != []
 
 
 def test_update_keeps_password_when_omitted(client, make_user):
