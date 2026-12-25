@@ -165,12 +165,12 @@
                 <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.38A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg>
                 <input id="search" type="search" placeholder="Buscar por nombre, correo o usuario">
             </div>
-            <div class="segmented" id="role-filter">
-                <button type="button" class="active" data-role="">Todos</button>
-                <button type="button" data-role="admin">Admin</button>
-                <button type="button" data-role="devops">DevOps</button>
-                <button type="button" data-role="developer">Developer</button>
-                <button type="button" data-role="viewer">Viewer</button>
+            <div class="segmented" id="role-filter" role="group" aria-label="Filtrar por rol">
+                <button type="button" class="active" data-role="" aria-pressed="true">Todos</button>
+                <button type="button" data-role="admin" aria-pressed="false">Admin</button>
+                <button type="button" data-role="devops" aria-pressed="false">DevOps</button>
+                <button type="button" data-role="developer" aria-pressed="false">Developer</button>
+                <button type="button" data-role="viewer" aria-pressed="false">Viewer</button>
             </div>
         </div>
         <div class="table-wrap">

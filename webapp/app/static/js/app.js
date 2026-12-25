@@ -422,7 +422,10 @@ function init() {
     $("#role-filter").addEventListener("click", (e) => {
         const btn = e.target.closest("button");
         if (!btn) return;
-        $$("#role-filter button").forEach((b) => b.classList.toggle("active", b === btn));
+        $$("#role-filter button").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+            b.setAttribute("aria-pressed", String(b === btn));
+        });
         state.role = btn.dataset.role;
         loadUsers();
     });
