@@ -312,6 +312,7 @@ code, .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-size:
 .services li[data-state="down"] .svc-dot { background: var(--crit); box-shadow: 0 0 0 4px rgba(248, 113, 113, .15); }
 .svc-state { font-size: 12px; color: var(--muted); }
 .services a { color: var(--accent); text-decoration: none; }
+[data-theme="light"] .services a { color: #0e7490; }
 
 .alerts { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 13px; }
 .alerts li { padding: 8px 12px; border-radius: 10px; border-left: 3px solid var(--warn); background: var(--surface-2); }
@@ -344,6 +345,11 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, transparent); 
 .role-devops { color: #22d3ee; background: rgba(34, 211, 238, .12); }
 .role-developer { color: #a78bfa; background: rgba(167, 139, 250, .14); }
 .role-viewer { color: #94a3b8; background: rgba(148, 163, 184, .14); }
+/* En el tema claro los tonos pastel no alcanzan 4.5:1 sobre su fondo: misma familia, más oscuros. */
+[data-theme="light"] .role-admin { color: #be185d; }
+[data-theme="light"] .role-devops { color: #0e7490; }
+[data-theme="light"] .role-developer { color: #6d28d9; }
+[data-theme="light"] .role-viewer { color: #475569; }
 .actions { display: inline-flex; gap: 6px; }
 .empty { text-align: center; color: var(--muted); padding: 30px; }
 .users-more { text-align: center; color: var(--muted); font-size: 13px; margin: 0; padding: 14px; }
