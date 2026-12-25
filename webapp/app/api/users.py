@@ -2,6 +2,7 @@ import re
 
 from flask import Blueprint, jsonify, request
 from sqlalchemy import func, or_
+from sqlalchemy.exc import IntegrityError
 
 from ..auth import admin_required, current_user
 from ..extensions import db
@@ -78,6 +79,20 @@ def _conflicts(clean, exclude_id=None):
     return errors
 
 
+def _commit(clean, exclude_id=None):
+    """Guarda; si otra petición tomó el correo o el usuario entre la comprobación y el guardado
+    (doble envío del formulario), responde 409 como _conflicts en vez de un 500. None si guardó."""
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        conflicts = _conflicts(clean, exclude_id=exclude_id)
+        if not conflicts:
+            raise
+        return _error("Usuario duplicado.", 409, conflicts)
+    return None
+
+
 @bp.get("")
 def list_users():
     q = (request.args.get("q") or "").strip()
@@ -142,8 +157,7 @@ def create_user():
     user = User(name=clean["name"], email=clean["email"], username=clean["username"], role=clean["role"])
     user.set_password(clean["password"])
     db.session.add(user)
-    db.session.commit()
-    return jsonify(user.to_dict()), 201
+    return _commit(clean) or (jsonify(user.to_dict()), 201)
 
 
 @bp.put("/<int:user_id>")
@@ -171,8 +185,7 @@ def update_user(user_id):
     user.role = clean["role"]
     if clean.get("password"):
         user.set_password(clean["password"])
-    db.session.commit()
-    return jsonify(user.to_dict())
+    return _commit(clean, exclude_id=user.id) or jsonify(user.to_dict())
 
 
 @bp.delete("/<int:user_id>")
