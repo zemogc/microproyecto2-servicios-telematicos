@@ -346,6 +346,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, transparent); 
 .role-viewer { color: #94a3b8; background: rgba(148, 163, 184, .14); }
 .actions { display: inline-flex; gap: 6px; }
 .empty { text-align: center; color: var(--muted); padding: 30px; }
+.users-more { text-align: center; color: var(--muted); font-size: 13px; margin: 0; padding: 14px; }
 
 .page-foot { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 30px; }
 

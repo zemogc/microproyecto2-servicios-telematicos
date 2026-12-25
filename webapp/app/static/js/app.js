@@ -257,6 +257,7 @@ async function loadUsers() {
     try {
         const [list, stats] = await Promise.all([api(`/api/users?${params}`), api("/api/users/stats")]);
         renderUsers(list.items);
+        renderUsersMore(list.items.length, list.total);
         renderStats(stats);
     } catch (err) {
         toast(`No se pudieron cargar los usuarios: ${err.message}`, "error");
@@ -279,6 +280,15 @@ function renderUsers(users) {
                 <button class="btn btn-sm btn-ghost" data-delete="${u.id}" ${String(u.id) === document.body.dataset.userId ? "hidden" : ""} data-name="${escapeHtml(u.name)}">Eliminar</button>
             </div></td>
         </tr>`).join("");
+}
+
+// La tabla pide una sola página (per_page=100, el máximo de la API): si hay más
+// coincidencias, avisarlo en vez de dejar creer que la lista está completa.
+function renderUsersMore(shown, total) {
+    const more = $("#users-more");
+    more.hidden = !(total > shown);
+    more.textContent = more.hidden ? ""
+        : `Mostrando ${shown} de ${total} usuarios. Usa la búsqueda o el filtro de rol para encontrar el resto.`;
 }
 
 function renderStats(stats) {
