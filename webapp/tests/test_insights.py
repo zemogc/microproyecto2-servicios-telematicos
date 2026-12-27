@@ -139,7 +139,8 @@ def test_insights_falls_back_when_claude_fails(app, client, fake_prometheus, mon
 
 
 def test_insights_rejects_json_that_is_not_an_object(client, fake_prometheus):
-    for body in (["¿qué pasa?"], "hola", 3):
+    # También los vacíos o falsos ([], "", 0, false): antes «or {}» los convertía en {} y respondían 200
+    for body in (["¿qué pasa?"], "hola", 3, [], "", 0, False):
         res = client.post("/api/ai/insights", json=body)
         assert res.status_code == 400, body
     # Una pregunta que no es texto se ignora en vez de mandarse como "{'a': 1}".

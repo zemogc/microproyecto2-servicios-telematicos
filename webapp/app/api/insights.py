@@ -29,7 +29,10 @@ def overview():
 
 @bp.post("/ai/insights")
 def ai_insights():
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if data is None:
+        # Sin cuerpo o con JSON ilegible: se responde como a una consulta sin pregunta.
+        data = {}
     if not isinstance(data, dict):
         # Un JSON que es lista o texto rompía en data.get() con un 500.
         return jsonify({"error": "Se esperaba un objeto JSON."}), 400
