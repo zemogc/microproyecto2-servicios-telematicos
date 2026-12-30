@@ -66,7 +66,11 @@ def _same_origin():
     origin = request.headers.get("Origin") or request.headers.get("Referer")
     if not origin:
         return True  # clientes no navegador (curl, tests); la cookie SameSite cubre al navegador
-    return urlparse(origin).hostname == request.host.split(":")[0]
+    # urlparse también para el Host: cortar en el primer «:» dejaba «[» con una IP v6 («[::1]:8443»).
+    try:
+        return urlparse(origin).hostname == urlparse(f"//{request.host}").hostname
+    except ValueError:
+        return False  # corchete sin cerrar («http://[::1»): urlparse lo rechaza; antes era un 500
 
 
 def init_auth(app):

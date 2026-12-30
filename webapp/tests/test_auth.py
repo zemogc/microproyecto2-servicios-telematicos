@@ -73,6 +73,24 @@ def test_cross_origin_writes_are_blocked(client):
     assert resp.status_code == 422
 
 
+def test_same_origin_writes_work_through_an_ipv6_address(anon):
+    # Antes se cortaba el Host en el primer «:»: con «[::1]:8443» quedaba «[», ningún Origin
+    # coincidía y hasta el inicio de sesión respondía 403 al entrar por una IP v6.
+    for host in ("[::1]:8443", "[::1]", "[fd00::5]"):
+        origin = f"https://{host}"
+        resp = anon.post("/login", data={"username": "admin", "password": "admin-test-pass"},
+                         base_url=origin, headers={"Origin": origin})
+        assert resp.status_code == 302, host
+        resp = anon.post("/api/users", json={}, base_url=origin, headers={"Origin": origin})
+        assert resp.status_code == 422, host
+    # Y otro sitio sigue bloqueado aunque la app se sirva por IP v6.
+    resp = anon.post("/api/users", json={}, base_url="https://[::1]:8443",
+                     headers={"Origin": "https://evil.example"})
+    assert resp.status_code == 403
+    # Un Origin con el corchete sin cerrar no es un 500.
+    assert anon.post("/api/users", json={}, headers={"Origin": "http://[::1"}).status_code == 403
+
+
 def test_admin_account_is_created_once(app):
     from app.auth import ensure_admin
     ensure_admin(app)
